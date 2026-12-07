@@ -1,0 +1,6 @@
+# PlatformIO build artifacts & IDE files
+.pio/
+.vscode/
+
+# Local head-unit / Wi-Fi credentials (copy include/config.example.h -> include/config.h)
+include/config.h
