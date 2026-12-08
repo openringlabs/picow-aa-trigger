@@ -2,11 +2,19 @@
 
 Generic **Wireless Android Auto Bluetooth trigger** firmware for the **Raspberry Pi Pico W** (`RP2040` + **Infineon CYW43439**).
 
-It emulates an automotive Bluetooth Classic head unit (`HFP` + Android Auto Wireless RFCOMM trigger) so any Android Auto phone automatically connects to a Wi-Fi AP and opens the Android Auto TCP socket on your head unit, Raspberry Pi, DIY Android Auto receiver, or embedded car display whose built-in Bluetooth is missing or broken.
+It emulates an automotive Bluetooth Classic head unit (`HFP` + Android Auto Wireless RFCOMM trigger) so any Android Auto phone automatically joins a Wi-Fi AP and opens the Android Auto TCP socket on your head unit, **OpenAuto / Crankshaft / Headunit Reloaded** setup, Raspberry Pi receiver, or embedded car display whose built-in Bluetooth Classic is missing or broken.
 
 ---
 
 ## 1. How It Works
+
+```mermaid
+flowchart LR
+    Phone["Android Phone"] <-->|"Bluetooth Classic (HFP Ch 2 + AA RFCOMM Ch 1)"| Pico["Raspberry Pi Pico W (CYW43439 + BTstack)"]
+    Pico -->|"WifiStartRequest (AA_HU_IP : AA_HU_PORT)"| Phone
+    Pico -->|"WifiInfoResponse (SSID / PSK / BSSID)"| Phone
+    Phone <-->|"Wi-Fi Direct / AP TCP Socket"| HU["Android Auto Head Unit (OpenAuto / HUR / OEM HU)"]
+```
 
 Unlike BLE-only microcontrollers (such as ESP32-C3), the **Raspberry Pi Pico W** features the **Infineon CYW43439** wireless chip with **Bluetooth Classic (BR/EDR)** support via Earle Philhower's `arduino-pico` core and BlueKitchen **BTstack**:
 
@@ -59,3 +67,9 @@ If `include/config.h` is omitted, defaults fall back to placeholders in [include
    * **Medium blink (2 Hz):** HFP connected, awaiting AA RFCOMM Channel 1
    * **Fast blink (~6–7 Hz):** RFCOMM Wi-Fi credential handshake in progress
    * **Solid ON:** `MSG_WIFI_CONNECT_STATUS` received — Wireless Android Auto active
+
+---
+
+## 5. Related Projects & License
+* **[openringlabs/mgu-bt-bridge](https://github.com/openringlabs/mgu-bt-bridge)** — Full userspace Linux USB Bluetooth Classic bridge in Go (`usbfs`) with full-duplex HFP SCO call audio & steering-wheel integration for BMW MGU iDrive 7.
+* **License:** [MIT](LICENSE)
